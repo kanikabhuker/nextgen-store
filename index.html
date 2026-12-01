@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextGen Store — Electronics & Accessories</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background-color: #f4f6f9; color: #1e293b; }
+
+    /* Navigation Header */
+    header {
+      background-color: #0f172a; color: #ffffff; padding: 14px 32px;
+      display: flex; flex-wrap: wrap; gap: 12px 20px;
+      justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
+    }
+    header h1 { font-size: 22px; letter-spacing: 0.5px; }
+    nav a { color: #cbd5e1; text-decoration: none; margin: 0 10px; font-size: 14px; padding-bottom: 4px; }
+    nav a:hover { color: #ffffff; }
+    nav a.active { color: #ffffff; border-bottom: 2px solid #2563eb; }
+    .search { padding: 9px 12px; border-radius: 6px; border: none; width: 220px; font-size: 14px; }
+    .cart-btn {
+      background-color: #2563eb; color: #ffffff; border: none;
+      padding: 9px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;
+    }
+
+    /* Hero Banner */
+    .hero { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff; text-align: center; padding: 45px 20px; }
+    .hero h2 { font-size: 28px; margin-bottom: 10px; }
+    .hero p { font-size: 15px; color: #dbeafe; }
+
+    /* Product Grid */
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; scroll-margin-top: 90px; }
+    .section-title { font-size: 20px; margin-bottom: 18px; border-left: 4px solid #2563eb; padding-left: 10px; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .icon { font-size: 44px; text-align: center; background: #f1f5f9; border-radius: 6px; padding: 14px 0; margin-bottom: 12px; }
+    .badge {
+      display: inline-block; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: bold;
+      padding: 3px 8px; border-radius: 4px; margin-bottom: 8px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 6px; }
+    .card p.desc { font-size: 13px; color: #64748b; margin-bottom: 12px; line-height: 1.4; }
+    .price { font-size: 18px; font-weight: bold; color: #16a34a; margin-bottom: 12px; }
+    .add-btn { width: 100%; background-color: #0f172a; color: #ffffff; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+    .add-btn:hover { background-color: #2563eb; }
+    .no-results { display: none; color: #64748b; padding: 20px 0; font-size: 15px; }
+
+    /* Cart Summary Box */
+    .cart-summary { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; }
+    .cart-summary ul { list-style: none; margin: 12px 0; }
+    .cart-summary li {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px;
+    }
+    .item-name { flex: 1 1 200px; font-weight: bold; }
+    .qty { display: flex; align-items: center; gap: 8px; }
+    .qty button { width: 28px; height: 28px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    .line-total { min-width: 80px; text-align: right; }
+    .remove-btn { background: none; border: 1px solid #fca5a5; color: #dc2626; border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 12px; }
+    .remove-btn:hover { background: #fee2e2; }
+    .totals p { display: flex; justify-content: space-between; max-width: 300px; margin-left: auto; font-size: 14px; padding: 3px 0; }
+    .totals p.grand { font-size: 17px; font-weight: bold; border-top: 2px solid #e2e8f0; margin-top: 6px; padding-top: 8px; }
+    .checkout-btn { background-color: #16a34a; color: #ffffff; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+    .cancel-btn { background: #ffffff; border: 1px solid #cbd5e1; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 12px; margin-left: 8px; }
+    .msg { color: #dc2626; font-size: 14px; margin-top: 10px; min-height: 18px; }
+
+    /* Checkout Modal */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: #ffffff; border-radius: 10px; padding: 24px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { margin-bottom: 12px; }
+    .modal ul { list-style: none; margin-bottom: 10px; }
+    .modal li { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-bottom: 1px solid #f1f5f9; }
+    .modal label { display: block; font-size: 13px; font-weight: bold; margin: 12px 0 5px; }
+    .modal input, .modal select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; }
+    .success { text-align: center; }
+    .success .tick { font-size: 46px; color: #16a34a; }
+    .success p { margin: 8px 0; font-size: 14px; color: #475569; }
+
+    footer { background-color: #0f172a; color: #94a3b8; text-align: center; padding: 18px; margin-top: 40px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>NextGen Store</h1>
+    <nav>
+      <a href="#products" data-cat="All" onclick="setCategory('All')">Products</a>
+      <a href="#products" data-cat="Electronics" onclick="setCategory('Electronics')">Electronics</a>
+      <a href="#products" data-cat="Accessories" onclick="setCategory('Accessories')">Accessories</a>
+      <a href="#products" data-cat="Audio" onclick="setCategory('Audio')">Audio</a>
+      <a href="#cart-section">Cart Summary</a>
+    </nav>
+    <input id="search" class="search" type="search" placeholder="Search products..." oninput="onSearch(this.value)" />
+    <button class="cart-btn" onclick="document.getElementById('cart-section').scrollIntoView()">
+      Cart (<span id="cart-count">0</span>)
+    </button>
+  </header>
+
+  <section class="hero">
+    <h2>Smart Tech &amp; Campus Essentials</h2>
+    <p>Free Express Delivery on Orders Above ₹999 | Secure UPI &amp; Card Checkout</p>
+  </section>
+
+  <main class="container" id="products">
+    <h3 class="section-title" id="products-title">Featured Products</h3>
+    <div class="product-grid" id="product-grid"></div>
+    <p class="no-results" id="no-results">No products match your search. Try a different word or choose another category.</p>
+  </main>
+
+  <section class="container" id="cart-section">
+    <div class="cart-summary">
+      <h3 class="section-title">Your Shopping Cart</h3>
+      <ul id="cart-items"></ul>
+      <div class="totals" id="totals"></div>
+      <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout</button>
+      <p class="msg" id="cart-msg"></p>
+    </div>
+  </section>
+
+  <footer>© 2026 NextGen Store — IT &amp; E-Commerce Lab Practical Project</footer>
+
+  <!-- Checkout Modal -->
+  <div class="overlay" id="overlay" onclick="if (event.target === this) closeModal()">
+    <div class="modal">
+      <div id="checkout-view">
+        <h3>Checkout</h3>
+        <ul id="order-lines"></ul>
+        <div class="totals" id="order-totals"></div>
+        <label for="cust-name">Full name</label>
+        <input id="cust-name" type="text" placeholder="Enter your name" />
+        <label for="pay">Payment method</label>
+        <select id="pay">
+          <option>UPI</option>
+          <option>Debit / Credit Card</option>
+          <option>Cash on Delivery</option>
+        </select>
+        <p class="msg" id="form-err"></p>
+        <button class="checkout-btn" onclick="confirmOrder()">Confirm Order</button>
+        <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      </div>
+      <div class="success" id="success-view" style="display:none">
+        <div class="tick">✔</div>
+        <h3>Order Placed Successfully!</h3>
+        <p id="success-text"></p>
+        <button class="checkout-btn" onclick="closeModal()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Product data ----------
+    const products = [
+      { id: 1, name: 'Wireless Ergonomic Mouse', cat: 'Accessories', price: 599, icon: '🖱️', badge: 'Best Seller',
+        desc: '2.4GHz silent-click optical mouse with adjustable 1600 DPI sensor.' },
+      { id: 2, name: 'Mechanical Gaming Keyboard', cat: 'Accessories', price: 2499, icon: '⌨️', badge: 'Top Rated',
+        desc: 'Backlit keyboard with tactile switches and anti-ghosting keys.' },
+      { id: 3, name: '7-in-1 USB-C Multiport Hub', cat: 'Electronics', price: 1299, icon: '🔌', badge: 'New Arrival',
+        desc: '4K HDMI, USB 3.0 and card reader ports in one compact hub.' },
+      { id: 4, name: 'Active Noise-Cancelling Headphones', cat: 'Audio', price: 3199, icon: '🎧', badge: 'Premium',
+        desc: 'Bluetooth over-ear headphones with 30-hour battery life.' }
+    ];
+
+    let cart = {};            // { productId: quantity }
+    let category = 'All';
+    let query = '';
+
+    const fmt = n => '₹' + n.toLocaleString('en-IN');
+    const $ = id => document.getElementById(id);
+
+    // ---------- Search and category filter ----------
+    function onSearch(value) { query = value; renderProducts(); }
+
+    function setCategory(cat) {
+      category = cat;
+      document.querySelectorAll('nav a[data-cat]').forEach(a =>
+        a.classList.toggle('active', a.dataset.cat === cat));
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = query.trim().toLowerCase();
+      const list = products.filter(p =>
+        (category === 'All' || p.cat === category) &&
+        (p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)));
+      $('product-grid').innerHTML = list.map(p => `
+        <div class="card">
+          <div>
+            <div class="icon">${p.icon}</div>
+            <span class="badge">${p.badge}</span>
+            <h3>${p.name}</h3>
+            <p class="desc">${p.desc}</p>
+          </div>
+          <div>
+            <div class="price">${fmt(p.price)}</div>
+            <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>
+        </div>`).join('');
+      $('no-results').style.display = list.length ? 'none' : 'block';
+      $('products-title').textContent = category === 'All' ? 'Featured Products' : category;
+    }
+
+    // ---------- Cart ----------
+    function addToCart(id) { cart[id] = (cart[id] || 0) + 1; $('cart-msg').textContent = ''; renderCart(); }
+    function changeQty(id, d) { cart[id] += d; if (cart[id] <= 0) delete cart[id]; renderCart(); }
+    function removeItem(id) { delete cart[id]; renderCart(); }
+
+    function totals() {
+      let sub = 0, count = 0;
+      for (const id in cart) {
+        const p = products.find(x => x.id == id);
+        sub += p.price * cart[id];
+        count += cart[id];
+      }
+      const delivery = sub === 0 ? 0 : (sub >= 999 ? 0 : 49);
+      return { sub, count, delivery, total: sub + delivery };
+    }
+
+    function totalsHTML(t) {
+      return `<p><span>Subtotal</span><span>${fmt(t.sub)}</span></p>
+              <p><span>Delivery</span><span>${t.delivery === 0 ? 'FREE' : fmt(t.delivery)}</span></p>
+              <p class="grand"><span>Total Payable</span><span>${fmt(t.total)}</span></p>`;
+    }
+
+    function renderCart() {
+      const t = totals();
+      $('cart-count').textContent = t.count;
+      const ids = Object.keys(cart);
+      if (ids.length === 0) {
+        $('cart-items').innerHTML = '<li>Your cart is empty. Add a product to get started.</li>';
+        $('totals').innerHTML = '';
+        return;
+      }
+      $('cart-items').innerHTML = ids.map(id => {
+        const p = products.find(x => x.id == id);
+        return `<li>
+          <span class="item-name">${p.name}</span>
+          <span class="qty">
+            <button onclick="changeQty(${p.id}, -1)" aria-label="Decrease quantity">−</button>
+            <span>${cart[id]}</span>
+            <button onclick="changeQty(${p.id}, 1)" aria-label="Increase quantity">+</button>
+          </span>
+          <span class="line-total">${fmt(p.price * cart[id])}</span>
+          <button class="remove-btn" onclick="removeItem(${p.id})">Remove</button>
+        </li>`;
+      }).join('');
+      $('totals').innerHTML = totalsHTML(t);
+    }
+
+    // ---------- Checkout modal ----------
+    function openCheckout() {
+      const t = totals();
+      if (t.count === 0) {
+        $('cart-msg').textContent = 'Your cart is empty! Add a product before checking out.';
+        return;
+      }
+      $('order-lines').innerHTML = Object.keys(cart).map(id => {
+        const p = products.find(x => x.id == id);
+        return `<li><span>${p.name} × ${cart[id]}</span><span>${fmt(p.price * cart[id])}</span></li>`;
+      }).join('');
+      $('order-totals').innerHTML = totalsHTML(t);
+      $('form-err').textContent = '';
+      $('checkout-view').style.display = 'block';
+      $('success-view').style.display = 'none';
+      $('overlay').style.display = 'flex';
+      $('cust-name').focus();
+    }
+
+    function confirmOrder() {
+      const name = $('cust-name').value.trim();
+      if (!name) { $('form-err').textContent = 'Please enter your full name to place the order.'; return; }
+      const t = totals();
+      const orderId = 'NG' + Date.now().toString().slice(-6);
+      $('success-text').textContent =
+        `Thank you, ${name}! Order ${orderId} — ${t.count} item(s), ${fmt(t.total)} paid via ${$('pay').value}.`;
+      cart = {};
+      renderCart();
+      $('cust-name').value = '';
+      $('checkout-view').style.display = 'none';
+      $('success-view').style.display = 'block';
+    }
+
+    function closeModal() { $('overlay').style.display = 'none'; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // ---------- Start ----------
+    setCategory('All');
+    renderCart();
+  </script>
+</body>
+</html>
